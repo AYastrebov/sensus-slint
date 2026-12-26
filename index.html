@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sensus-slint: make apps for Volvo Sensus screens in Rust</title>
+<meta name="description" content="A component kit, a PC simulator and a coding-agent skill for making Volvo Sensus head unit apps in Rust and Slint, on Linux. Unofficial, beta.">
+<link rel="canonical" href="https://ayastrebov.github.io/sensus-slint/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ayastrebov.github.io/sensus-slint/">
+<meta property="og:title" content="sensus-slint: make apps for Volvo Sensus screens in Rust">
+<meta property="og:description" content="A component kit, a PC simulator and a skill for coding agents. Unofficial, beta.">
+<meta property="og:image" content="https://ayastrebov.github.io/sensus-slint/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d7bfff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/display-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#start">Skip to getting started</a>
+
+<div class="hero">
+  <header class="bar wrap">
+    <a class="name" href="./"><img src="icon.svg" alt="" width="36" height="36">sensus-slint</a>
+    <nav aria-label="Main">
+      <a href="#start">Start an app</a>
+      <a href="#install">Install the apps</a>
+      <a href="https://github.com/AYastrebov/sensus-slint">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="pitch">
+      <h1>Make apps for your Volvo’s Sensus screen, in Rust</h1>
+      <div>
+        <p>A component kit, a simulator and a script that starts your app. You build on Linux, and you or your coding agent can use every screen before it goes near a car.</p>
+        <p class="actions"><a class="button" href="#start">Start an app</a> <a class="button plain" href="https://github.com/AYastrebov/sensus-slint">View the source</a></p>
+        <p class="note">Unofficial and in beta. Software like this can permanently damage a head unit. <a href="#car">See what has run in a car</a></p>
+      </div>
+    </div>
+
+    <section class="pair" aria-labelledby="pair-h">
+      <h2 id="pair-h" class="sr">One screen, as you see it and as an agent reads it</h2>
+      <figure class="screen">
+        <div class="shot" id="shot"><img src="img/showcase-controls.webp" width="748" height="856" alt="The Controls page of the Slint Showcase: buttons, a slider at 40%, switches and choices, and seven tabs"><span id="box" hidden></span></div>
+        <figcaption>What you see</figcaption>
+      </figure>
+      <figure class="read">
+        <div class="term">
+          <p class="cmd">sim/ihu_look.py apps/slint-showcase full look</p>
+          <ul id="lines">
+            <li data-b="42 42 664 26">text <q>Buttons</q></li>
+            <li data-b="42 82 227 70">button <q>Pressed 0</q></li>
+            <li data-b="283 82 196 70">button <q>Toggle</q></li>
+            <li data-b="493 82 213 70">button <q>Disabled</q> <i>disabled</i></li>
+            <li data-b="42 212 664 26">text <q>Values</q></li>
+            <li data-b="42 252 565 35">slider <q>Level</q> = 40</li>
+            <li data-b="629 252 77 35">text <q>40%</q></li>
+            <li data-b="42 424 664 26">text <q>Switches and choices</q></li>
+            <li data-b="42 464 369 70">switch <q>Dark colours</q> <i>on</i></li>
+            <li data-b="433 474 210 40">button <q>Eco</q></li>
+            <li data-b="42 541 310 64">button <q>Check box</q></li>
+            <li data-b="433 550 210 40">button <q>Comfort</q></li>
+            <li data-b="42 612 310 64">button <q>Disabled</q> <i>disabled</i></li>
+            <li data-b="433 625 210 40">button <q>Dynamic</q></li>
+            <li data-b="0 748 107 108">tab <q>Controls</q> <i>on</i></li>
+            <li data-b="213 748 107 108">tab <q>Gauges</q></li>
+          </ul>
+          <p class="end">all good</p>
+        </div>
+        <figcaption>What your agent reads, shortened. Pick a line to find it on the screen.</figcaption>
+      </figure>
+    </section>
+  </main>
+</div>
+
+<section class="wrap agent">
+  <h2>The simulator knows what is on the screen</h2>
+  <div class="cols">
+    <p>It runs the same ARM program that goes to the car. Apps are used by the names on their screen, so a test says <code>tap Add</code> and <code>expect 42.5</code>, not a pair of coordinates.</p>
+    <p>Each look also lists mistakes: text that is cut off, poor contrast, a button too small for a finger. New apps run these checks in their tests from the first day.</p>
+  </div>
+</section>
+
+<section class="wrap" id="start">
+  <h2>Start an app</h2>
+  <div class="start">
+    <div>
+      <div class="code"><button type="button" id="copy">Copy</button>
+<pre id="cmds" tabindex="0" aria-label="Commands"><code>git clone https://github.com/AYastrebov/sensus-slint
+cd sensus-slint
+make -C OpenIHU/sdk libs
+skills/sensus-slint/scripts/new-app.py "Fuel Log" \
+    --id 0xB7 --author "Your name"
+make -C apps/fuel-log test</code></pre></div>
+      <p>You need Linux with clang, lld, llvm, make, rustup, uv and ImageMagick. Pick an ID from <code>0x50</code> to <code>0xFF</code> that no other app in the store has.</p>
+      <p>To let an agent build it, have it read <a href="https://github.com/AYastrebov/sensus-slint/blob/main/skills/sensus-slint/SKILL.md">the skill</a>, then say what the app should do.</p>
+    </div>
+    <div class="got">
+      <h3>Your new app already has</h3>
+      <ul>
+        <li>a small view for the home screen and a full-screen one</li>
+        <li>an on-screen keyboard and values that survive a restart</li>
+        <li>dark, light and night looks in six colours</li>
+        <li>a second thread for slow work</li>
+        <li>icons in the four sizes the car wants</li>
+        <li>tests, also for a full disk, no memory and failing starts</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="kit" aria-labelledby="kit-h">
+  <div class="wrap"><h2 id="kit-h">The parts your screens are made of</h2>
+  <p>These are pages of the Slint Showcase, the demo app that comes with the kit. <a href="https://github.com/AYastrebov/sensus-slint/blob/main/skills/sensus-slint/KIT.md">Every component with an example</a></p></div>
+  <div class="strip" tabindex="0" role="region" aria-label="Screens of the showcase, scroll sideways">
+    <figure><img loading="lazy" src="img/showcase-gauges.webp" width="748" height="856" alt="A dial at 62 beside five bars"><figcaption>Dials and bars</figcaption></figure>
+    <figure><img loading="lazy" src="img/showcase-keyboard.webp" width="748" height="856" alt="A note field with the on-screen keyboard open"><figcaption>Keyboard with accented letters</figcaption></figure>
+    <figure><img loading="lazy" src="img/showcase-lists.webp" width="748" height="856" alt="A list with rows to select, add and remove"><figcaption>Lists</figcaption></figure>
+    <figure><img loading="lazy" src="img/showcase-theme-light.webp" width="748" height="856" alt="The Theme page in the light look with orange"><figcaption>Light look, in orange</figcaption></figure>
+    <figure><img loading="lazy" src="img/showcase-theme-night.webp" width="748" height="856" alt="The Theme page in the black night look with blue"><figcaption>Night look, in blue</figcaption></figure>
+    <figure><img loading="lazy" src="img/showcase-motion.webp" width="748" height="856" alt="The Motion page with easing curves"><figcaption>Motion</figcaption></figure>
+    <figure><img loading="lazy" src="img/stopwatch-full.webp" width="748" height="856" alt="The Stopwatch with its laps in full screen"><figcaption>Stopwatch, in plain QML</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="car">
+  <h2>What has run in a car</h2>
+  <div class="cols">
+    <div class="scroll"><table>
+      <thead><tr><td></td><th scope="col">IHU 3.2</th><th scope="col">IHU 3.0 and 3.1</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Slint Showcase</th><td>0.1.0 worked in one car</td><td>No report yet</td></tr>
+        <tr><th scope="row">Stopwatch</th><td>No report yet</td><td>No report yet</td></tr>
+      </tbody>
+    </table></div>
+    <div>
+      <p>We have no report yet that names a later version. The simulator cannot show how an app installs, or how fast it draws in a car.</p>
+      <p>Use the apps only while parked, and at your own risk. If you try one, <a href="https://github.com/AYastrebov/sensus-apps/issues">tell us how it went</a> and which IHU version you have.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <h2>Install the finished apps</h2>
+  <div class="cols">
+    <ol>
+      <li>Install <a href="https://github.com/aaayd/SPAppstore#install">Homebrew</a>, aaayd’s app installer for the head unit. Read its warnings first. With an IHU 3.0 or 3.1, never install version 1.1.3 or older: owners report endless restarts.</li>
+      <li>In Homebrew, open <b>Repositories</b>, choose <b>Add repository</b> and type <code>AYastrebov/sensus-apps</code>.</li>
+      <li>Open <b>Apps</b> and install <b>Slint Showcase</b> or <b>Stopwatch</b>. Both are listed for the IHU 3.2.</li>
+    </ol>
+    <p>The packages, their source and what to do if a unit keeps restarting are in <a href="https://github.com/AYastrebov/sensus-apps#readme">sensus-apps</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Apps made with the kit are under the GPL 3.0, because they use Slint under it. The host program and the Stopwatch are MIT.</p>
+    <p>Built on <a href="https://github.com/x119/OpenIHU">OpenIHU</a> by x119. Thanks to aaayd for Homebrew and sls13n for sensus-sdk. Not affiliated with Volvo or SixtyFPS.</p>
+  </div>
+</footer>
+<script src="page.js"></script>
+</body>
+</html>
