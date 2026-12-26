@@ -133,6 +133,7 @@ make -C apps/fuel-log test</code></pre></div>
       <tbody>
         <tr><th scope="row">Slint Showcase</th><td>0.1.0 worked in one car</td><td>No report yet</td></tr>
         <tr><th scope="row">Stopwatch</th><td>No report yet</td><td>No report yet</td></tr>
+        <tr><th scope="row"><a href="https://github.com/AYastrebov/sensus-slint/tree/main/apps/dim-test#readme">DIM Test</a></th><td>No report yet</td><td>No report yet</td></tr>
       </tbody>
     </table></div>
     <div>
@@ -144,12 +145,12 @@ make -C apps/fuel-log test</code></pre></div>
 
 <section class="wrap" id="install">
   <h2>Install the finished apps</h2>
-  <p><b>Both apps are listed for the IHU 3.2 only.</b> With an IHU 3.1, do not install Homebrew for them: nobody has reported it working there, and owners report endless restarts with version 1.1.3 or older. On an IHU 3.0, one owner reports that a newer version works; never install 1.1.3 or older there either.</p>
+  <p><b>The apps are listed for the IHU 3.2 only.</b> With an IHU 3.1, do not install Homebrew for them: nobody has reported it working there, and owners report endless restarts with version 1.1.3 or older. On an IHU 3.0, one owner reports that a newer version works; never install 1.1.3 or older there either.</p>
   <div class="cols">
     <ol>
       <li>Install <a href="https://github.com/aaayd/SPAppstore#install">Homebrew</a>, aaayd’s app installer for the head unit. Read its warnings first.</li>
       <li>In Homebrew, open <b>Repositories</b>, choose <b>Add repository</b> and type <code>AYastrebov/sensus-apps</code>.</li>
-      <li>Open <b>Apps</b> and install <b>Slint Showcase</b> or <b>Stopwatch</b>.</li>
+      <li>Open <b>Apps</b> and install <b>Slint Showcase</b> or <b>Stopwatch</b>. <b>DIM Test</b>, a test for the 12.3-inch driver display that no car has run yet, is only on the <b>beta</b> branch of the repository.</li>
     </ol>
     <p>The packages, their source and what to do if a unit keeps restarting are in <a href="https://github.com/AYastrebov/sensus-apps#readme">sensus-apps</a>.</p>
   </div>
@@ -157,7 +158,7 @@ make -C apps/fuel-log test</code></pre></div>
 
 <footer>
   <div class="wrap">
-    <p>Apps made with the kit are under the GPL 3.0, because they use Slint under it. The host program and the Stopwatch are MIT.</p>
+    <p>Apps made with the kit are under the GPL 3.0, because they use Slint under it. The host program, the Stopwatch and DIM Test are MIT.</p>
     <p>Built on <a href="https://github.com/x119/OpenIHU">OpenIHU</a> by x119. Thanks to aaayd for Homebrew and sls13n for sensus-sdk. Not affiliated with Volvo or SixtyFPS.</p>
   </div>
 </footer>
