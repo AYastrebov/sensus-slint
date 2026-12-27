@@ -20,6 +20,8 @@ jobs:
     container: registry.fedoraproject.org/fedora:45
     timeout-minutes: 30
     steps:
+      # the container has no git, and without it the checkout takes no submodule and makes no repository
+      - run: dnf -y -q install git && git config --global --add safe.directory '*'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
@@ -41,6 +43,8 @@ jobs:
       fail-fast: false
       matrix: { part: [1, 2, 3, 4] }
     steps:
+      # the container has no git, and without it the checkout takes no submodule and makes no repository
+      - run: dnf -y -q install git && git config --global --add safe.directory '*'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
@@ -61,6 +65,8 @@ jobs:
     timeout-minutes: 15
     continue-on-error: true
     steps:
+      # the container has no git, and without it the checkout takes no submodule and makes no repository
+      - run: dnf -y -q install git && git config --global --add safe.directory '*'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
@@ -78,6 +84,8 @@ jobs:
     container: registry.fedoraproject.org/fedora:45
     timeout-minutes: 30
     steps:
+      # the container has no git, and without it the checkout takes no submodule and makes no repository
+      - run: dnf -y -q install git && git config --global --add safe.directory '*'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
