@@ -6,8 +6,8 @@ description: Build Rust + Slint apps for the Volvo Sensus head unit (IHU, Window
 # Rust + Slint apps for the Sensus head unit
 
 Paths start two folders above this skill's real location: the root of a clone of
-`AYastrebov/sensus-slint`. The `AGENTS.md` there has the layout and the rules that keep a unit working: read it first. For a simple app without Rust logic, QML is smaller:
-`apps/stopwatch-tile`.
+`AYastrebov/sensus-slint`. The `AGENTS.md` there has the layout and the rules that keep a unit working: read it first. For a simple app without Rust logic, QML is smaller, and has a kit and a skill of its own:
+`kit/skills/sensus-kit`.
 
 ## Start an app
 

@@ -36,13 +36,13 @@ What has been tried in a car, and what to do if a unit keeps restarting, is in t
 | `apps/slint-showcase` | **Slint Showcase**: every component, animations, themes, and tests of the internet connection, the position and the car's settings. New apps take their shared parts from here |
 | `apps/slint-showcase/ui/kit` | the component kit: cards, buttons, fields with an on-screen keyboard and number pad, dials, lists, tabs, themes |
 | `apps/slint-showcase/host` | the program that shows Slint's picture as a tile of the unit, in its own Qt. MIT, for any app |
-| `apps/stopwatch-tile` | **Stopwatch**: a small app in plain QML on the same host, without Rust. MIT |
-| `apps/files` | **[Files](apps/files/README.md)**: a file manager for USB sticks and the unit's folders. Not yet tried in a car. QML with a Rust side on the same host. MIT |
-| `apps/nes`, `third_party/quicknes` | **[NES Player](apps/nes/README.md)**: plays `.nes` files from a USB stick, or copied to the unit, with the emulator QuickNES. Not yet tried in a car. QML and C on the same host. GPL 2.0 |
 | `skills/sensus-slint` | the skill for coding agents, with [`KIT.md`](skills/sensus-slint/KIT.md) (each component with a working example), [`SLINT.md`](skills/sensus-slint/SLINT.md) (what Slint does differently here), and the script that starts an app |
-| `sim/` | **[the simulators](sim/README.md)**, with how they work. They run the real ARM program, use it by the names on its screen, print a screen as text, find mistakes in it, and play a unit that fails. `ihu-aa-sim.py` there runs aaayd's [Android Auto+](https://github.com/aaayd/SensusAndroidAutoPlus) from a clone of it |
-| `tools/` | makes the manifest, and checks a program for the older processor of the IHU 3.0 |
-| `OpenIHU/sdk`, `third_party/bearssl` | the parts of the [OpenIHU SDK](https://github.com/x119/OpenIHU) and [BearSSL](https://www.bearssl.org) that the apps use. Both MIT, unmodified |
+| `kit/` | **[sensus-kit](https://github.com/AYastrebov/sensus-kit)**, pinned as a submodule: the simulators, the tools, the SDK and the host files that every app shares. `sim/`, `tools/`, `OpenIHU` and some files in the showcase's `host/` are links into it |
+| `sim/` | **[the simulators](kit/sim/README.md)**, from the kit: they run the real ARM program, use it by the names on its screen, print a screen as text, find mistakes in it, and play a unit that fails. `ihu-aa-sim.py`, which is this repository's own, runs aaayd's [Android Auto+](https://github.com/aaayd/SensusAndroidAutoPlus) from a clone of it |
+| `third_party/bearssl` | [BearSSL](https://www.bearssl.org), for the showcase's Car page. MIT, unmodified |
+
+**The apps without Slint have repositories of their own** since 2026-12-27, each on the same kit: [Stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [Files](https://github.com/AYastrebov/sensus-files) and
+[NES Player](https://github.com/AYastrebov/sensus-nes). Their versions up to then are here, at the tags `stopwatch-*`, `files-*` and `nes-*`. For a new app in QML without the GPL, start there: `kit/skills/sensus-kit`.
 
 ## Screenshots
 
@@ -63,27 +63,6 @@ What has been tried in a car, and what to do if a unit keeps restarting, is in t
 | ![Blocked connection](images/showcase-blocked.png) | | |
 | **Car:** what it says when the unit lets nothing out | | |
 
-**Stopwatch**, 0.1.6-beta, in plain QML.
-
-| ![Open tile](images/stopwatch-tile.png) | ![Full screen](images/stopwatch-full.png) |
-|---|---|
-| The open tile, running | Full screen, with all laps |
-
-**[Files](apps/files/README.md)**, 0.1.0-beta, in QML with a Rust side.
-
-| | | |
-|---|---|---|
-| ![Places](images/files-places.png) | ![A USB stick](images/files-stick.png) | ![Chosen files](images/files-chosen.png) |
-| **Places:** USB sticks and the unit's folders | **A USB stick** with folders and files | **Chosen** files, to copy, move or delete |
-| ![A picture](images/files-picture.png) | ![Copying](images/files-copy.png) | ![Open tile](images/files-tile.png) |
-| **A picture** from the stick | **Copying** to the unit | The open tile |
-
-**[NES Player](apps/nes/README.md)**, 0.1.1-beta, in QML and C. It has no games in it; the one shown is [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPL 3.0 or later).
-
-| ![The games](images/nes-list.png) | ![A game](images/nes-game.png) | ![Pause](images/nes-pause.png) |
-|---|---|---|
-| The games on the unit and on a stick | A game, with its pad | Pause |
-
 All from the PC simulator; the speed on the About page is the PC's.
 
 ## Make your own app
@@ -93,7 +72,7 @@ The tests use Python 3.13: `uv python install 3.13`, if your uv does not load it
 The simulator needs OpenGL ES 2 (`libGLESv2.so.2`) and a display. On a computer without one put `xvfb-run -a -s "-screen 0 1024x1200x24"` before a command.
 
 ```sh
-git clone https://github.com/AYastrebov/sensus-slint && cd sensus-slint
+git clone --recursive https://github.com/AYastrebov/sensus-slint && cd sensus-slint
 make -C OpenIHU/sdk libs
 skills/sensus-slint/scripts/new-app.py "Fuel Log" --id 0xB7 --author "Your name"
 make -C apps/fuel-log test                  # in the simulator
@@ -117,5 +96,5 @@ People install apps with [Homebrew](https://github.com/aaayd/SPAppstore), from a
 
 ## Licences
 
-The showcase, its component kit and apps made from them are under the [GPL 3.0](LICENSE), because they use Slint under it. The host, `src/unit.rs`, the Stopwatch and Files are MIT: files say so with
-`SPDX-License-Identifier: MIT`. Everything of ours without such a mark, also the simulator and the tools, is under the GPL. For an app without the GPL, start from the Stopwatch. NES Player is under the [GPL 2.0](apps/nes/LICENSE), because of its emulator, which must not get into a program with Slint. Other people's parts: [showcase](apps/slint-showcase/THIRD-PARTY.md), [Stopwatch](apps/stopwatch-tile/THIRD-PARTY.md), [Files](apps/files/THIRD-PARTY.md), [NES Player](apps/nes/THIRD-PARTY.md), [DIM Test](apps/dim-test/THIRD-PARTY.md).
+The showcase, its component kit and apps made from them are under the [GPL 3.0](LICENSE), because they use Slint under it. The host and `src/unit.rs` are MIT: files say so with
+`SPDX-License-Identifier: MIT`. Everything of ours here without such a mark is under the GPL. For an app without the GPL, start from [sensus-kit](https://github.com/AYastrebov/sensus-kit), which has its own licences. Other people's parts: [showcase](apps/slint-showcase/THIRD-PARTY.md).

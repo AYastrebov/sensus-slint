@@ -81,7 +81,7 @@ FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-mani
 dist: pkg
 	mkdir -p dist && rm -rf dist/$(SRC)* dist/slint-showcase-$(VERSION).zip
 	cd $(PKG) && zip -qrX $(CURDIR)/dist/slint-showcase-$(VERSION).zip .
-	mkdir dist/$(SRC) && tar -C $(ROOT) --exclude=target --exclude=build --exclude=dist --exclude=__pycache__ --exclude='*.o' --exclude='*.exe' -cf - $(FILES) | tar -C dist/$(SRC) -xf -
+	mkdir dist/$(SRC) && tar -C $(ROOT) -h --exclude=target --exclude=build --exclude=dist --exclude=__pycache__ --exclude='*.o' --exclude='*.exe' -cf - $(FILES) | tar -C dist/$(SRC) -xf -
 	cp README.md LICENSE dist/$(SRC)/
 	cd dist && zip -qrX $(SRC).zip $(SRC) && rm -rf $(SRC) && ls -l
 VER ?= AA

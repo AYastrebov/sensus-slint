@@ -6,12 +6,10 @@ Apps in Rust + Slint for Volvo Sensus head units (IHU): Windows CE 7 on ARM, Qt 
 ## Layout
 
 - `apps/slint-showcase`: the showcase, and the home of what all Rust apps share. `src/` and `ui/` are Rust and Slint, `host/` is the C++ Qt host, `app.conf` feeds the manifest.
-- `apps/stopwatch-tile`: a QML app. `qml/` is all of it; its `host/` is the showcase's without the drawing. **The smaller start for a new
-  app.** It takes `qt51.h`, `qt.imports`, `rt64.c`, `guard.h`, `log.h`, `log.c` and `crash.c` from `slint-showcase/host`, so a change there needs both apps' tests.
-- `apps/files`: a file manager, QML with a Rust side without Slint (`src/`), MIT. **The start for a QML app that needs more than QML can do**: texts go both ways through `host/host.cpp`. No car has run it. Only `\UH*` and its own folder may ever be
-  changed: `Rules` in `src/files.rs` decides that, and the tests `where_things_may_change` and `nothing_of_the_unit_is_touched` must stay. It takes the stopwatch's shared files and `src/unit.rs` from `slint-showcase`.
-- `apps/nes`: NES Player, GPL-2.0: QML, the shared host files, and the emulator `third_party/quicknes` (keep it unmodified) on a second thread that the sound output paces. No car has run it. It has no games and must never
-  get any without a licence that allows it. A game goes on only when the car, or a person who was asked, says that it stands: the tests `drives`, `sets-off` and `silent*` must stay. It writes only to `data\games` of its own folder, never to a stick but for its log: the tests `keep` and `copy-*` must stay.
+- `kit/`: [`sensus-kit`](https://github.com/AYastrebov/sensus-kit), a pinned submodule: the simulators, the tools, the SDK and the host files that every app shares. **`OpenIHU`, most of `sim/`, `tools/ihu-manifest.py`,
+  `tools/ihu-a9-check.py`, and in the showcase `src/unit.rs` and `host/{log.c,log.h,crash.c,guard.h,start.c,rt64.c,qt51.h,qt.imports}` are links into it.** Never edit through a link: change the kit in its own repository
+  (its `AGENTS.md` has its tests), then move the pin here (`git -C kit fetch && git -C kit checkout <commit> && git add kit`) and run the showcase's tests. `git clone --recursive`, or `git submodule update --init`.
+- Stopwatch, Files and NES Player have repositories of their own since 2026-12-27 (`sensus-stopwatch`, `sensus-files`, `sensus-nes`), on the kit's one view program. Their versions up to then are at the tags here.
 - `apps/slint-showcase/ui/kit` and `src/shell.rs`: the components and the Slint side that every Rust app here shares. After a change there, or to `KIT.md` or
   `sim/ihu_look.py`, run `skills/sensus-slint/scripts/kit-check.py`: every line must say PASS.
 - `sim/ihu_look.py`: uses an app by the names on its screen, prints the screen as text and lists its mistakes. Look at each screen you change with it.
@@ -21,26 +19,23 @@ Apps in Rust + Slint for Volvo Sensus head units (IHU): Windows CE 7 on ARM, Qt 
   Makefile or the skill, make a trial app, run its tests (13 PASS lines) and delete it.
 - `sim/ihu-aa-sim.py`: another author's app, [Android Auto+](https://github.com/aaayd/SensusAndroidAutoPlus) (GPL-3.0), in a window: its real `core/` and `qml/` from a clone given with `--source`, with a make-believe
   phone or a real one. Its `src/` is imitated, not run. It reads the structures from the app's `core/aa.h` and refuses a version it does not know. `--test DIR` (about 20 s, also with `--map still`) must end in "all passed".
-- `sim/README.md`: the simulators explained for people. Change it with their options.
-- `images/`: the pictures of the READMEs. After a change to a screen: `make shots` in the showcase or in Files, then copy `build/shots/*.png` here.
+- `sim/ihu-aa-sim.py` is this repository's own file in `sim/`; the other simulators and their README are the kit's (`kit/sim/README.md`).
+- `images/`: the pictures of the READMEs. After a change to a screen: `make shots` in the showcase, then copy `build/shots/*.png` here. The pictures of Stopwatch, Files and NES Player stay: READMEs at old tags show them.
 - The website, https://ayastrebov.github.io/sensus-slint/, is the branch `gh-pages`: plain HTML, live on push. After a release or a report from a car, update its pictures and the table "What has run in a car".
 - `third_party/bearssl`: BearSSL (MIT), for the showcase's Car page. Keep it unmodified.
-- `OpenIHU/sdk`: other people's code (x119/OpenIHU, MIT). Keep it unmodified.
 
 ## Build and test
 
 Linux with clang, lld, llvm, make, rustup and uv; ImageMagick for icons. `rust-toolchain.toml` pins the nightly: newer ones may refuse the target's flags.
 
 ```sh
+git submodule update --init         # once per clone: the kit
 make -C OpenIHU/sdk libs            # once per clone
 make -C apps/slint-showcase test    # builds, then scripted runs; must end in "100 of 100 passed", in about 4 min; needs internet; ONLY=gps for a part, SHARD=1/4 for a quarter
-make -C apps/stopwatch-tile test    # expect 8 PASS lines
-make -C apps/files test             # expect 12 PASS lines, about a minute
-make -C apps/nes test               # expect 42 PASS lines, about a minute
 python3 tools/test.py               # after a change to tools, a Makefile, new-app.py or icons.py
 sim/ihu_cover.py apps/slint-showcase    # which lines no test runs, about 7 min
 make -C apps/slint-showcase run     # by hand in the simulator
-make -C apps/slint-showcase dist    # package zip in dist/; the other apps have it too
+make -C apps/slint-showcase dist    # package zip in dist/
 ```
 
 `make usb` needs a packer that is not in this repository.
@@ -60,12 +55,12 @@ A test must not depend on how fast the computer is: wait for what is on the scre
   sets the flags, `tools/ihu-a9-check.py` looks through the finished program; the tests run on both an A9 and an A15.
 - No background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly, as reported of Homebrew up to 1.1.3 on the IHU 3.0
   and 3.1. `ihu-manifest.py` refuses one, and a second program in a package. Keep both checks.
-- `slint-showcase/host/guard.h` keeps an app that Homebrew starts with the car from failing at every boot. It runs before Qt and the HMI in `ihu_main`: put nothing in front of it. The test
+- `host/guard.h` (the kit's) keeps an app that Homebrew starts with the car from failing at every boot. It runs before Qt and the HMI in `ihu_main`: put nothing in front of it. The test
   `loop` (`sim/ihu_loop.py`) must pass in every app, and so must `trouble` (`sim/ihu_trouble.py`): no memory, no disk, no picture.
-- Logs follow the convention of aaayd's apps ([`docs/logging.md`](https://github.com/aaayd/SPAppstore/blob/main/docs/logging.md)): `\HDD3\homebrew\logs\<App>\view.log`, ten runs, the `====` line. `slint-showcase/host/log.c`
+- Logs follow the convention of aaayd's apps ([`docs/logging.md`](https://github.com/aaayd/SPAppstore/blob/main/docs/logging.md)): `\HDD3\homebrew\logs\<App>\view.log`, ten runs, the `====` line. `host/log.c` (the kit's)
   does it, written anew: do not copy their `applog.h`, its licence does not fit our MIT host. The test `logs` (`sim/ihu_logs.py`) must pass in every app. Other apps can read these files and send them on: nothing private in a log.
-- `slint-showcase/host/crash.c` writes `[crash]` lines when the program fails, the other apps take it too. `showcase.exe+1fe2` there is address `10000 + 1fe2` in `build/showcase.map` of the same source (the tag). A `[crash]` line need not be the end: the unit's own code may mend its errors.
-- `PackageID` identifies an app: keep it for ever. Taken here: `0xB5` Slint Showcase, `0xB6` Stopwatch, `0xB9` DIM Test (dropped 2026-12-27, never to be used again: Lysview has it), `0xBA` Files, `0xBB` NES Player. A new app needs its own, from `0x50` to `0xFF`.
+- `host/crash.c` (the kit's) writes `[crash]` lines when the program fails. `showcase.exe+1fe2` there is address `10000 + 1fe2` in `build/showcase.map` of the same source (the tag). A `[crash]` line need not be the end: the unit's own code may mend its errors.
+- `PackageID` identifies an app: keep it for ever. `kit/ids.md` lists those in use, ours and other people's; `0xB5` is the Slint Showcase. A new app needs its own, from `0x50` to `0xFF`.
 - `IHU` in `app.conf` lists only versions with evidence. Now 3.2: other apps that start the same way run there.
 - Icons need a margin (62 of 84 pixels, 60 of 80, 126 of 176), or they cover the name in the car's menu. The top 179 pixels of the open
   tile get no touches: the app draws its logo and title there.
@@ -82,12 +77,12 @@ The source must match each published package (GPL), so a release is a tag here a
 
 1. Raise `Version` (a whole number; no update is offered without it) and `VersionName` in `app.conf`, and for the showcase `version` in `Cargo.toml`.
 2. `make test`, then commit, then `make dist` from the clean commit.
-3. Tag that commit `slint-showcase-<VersionName>`, `stopwatch-<VersionName>`, `files-<VersionName>` or `nes-<VersionName>` and push it with the tag. Never move a tag that has a published package.
+3. Tag that commit `slint-showcase-<VersionName>` and push it with the tag. The kit's commit is part of it: push the kit first. Never move a tag that has a published package.
 4. Go on in `sensus-apps`: its `AGENTS.md` has the steps. It has copies of a few pictures.
 
-A new app also needs its ID in the rules above and a row in `README.md`.
+A new app also needs its ID in `kit/ids.md` and a row in `README.md`.
 
 ## Licences
 
-The showcase is GPL-3.0-only, because it uses Slint under the GPL; its `host/`, the stopwatch and Files are MIT, so keep GPL code out of them. NES Player and QuickNES are GPL-2.0, which does not go with GPL-3.0: nothing of them into the showcase, the kit or `host/`. SensusDoom (GPL-2.0) and SPAppstore (noncommercial) may be
+The showcase is GPL-3.0-only, because it uses Slint under the GPL; its `host/` is MIT, so keep GPL code out of it. NES Player and QuickNES (in `sensus-nes`) are GPL-2.0, which does not go with GPL-3.0: nothing of them comes here. SensusDoom (GPL-2.0) and SPAppstore (noncommercial) may be
 read for facts, but their code cannot be copied in. After changing dependencies, `licences.py` rewrites `THIRD-PARTY.md`.

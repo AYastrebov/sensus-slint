@@ -19,6 +19,8 @@ FROM = ROOT / 'apps/slint-showcase'
 # other people's, as of 2026-12-25
 TAKEN = {0x7A: 'sensus-sdk', 0x7B: 'sensus-sdk', 0x80: 'FileExport', 0x81: 'Sensus Capture', 0xC1: 'Homebrew',
          0xD0: 'Doom', 0xD1: 'OpenIHU Diagnostics', 0xD2: 'SensusAuto', 0xD3: 'Weather'}
+if (ROOT / 'kit/ids.md').exists():    # the kit's list, which also has the apps in repositories of their own
+    TAKEN.update({int(m[1], 16): m[2].strip() for m in re.finditer(r'^\| `0x([0-9A-Fa-f]{2})` \| ([^|]+)\|', (ROOT / 'kit/ids.md').read_text(), re.M) if int(m[1], 16) != 0xB7})
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument('name', nargs='?')

@@ -1,4 +1,0 @@
-QuickNES_Core, unmodified: all of nes_emu but nes_ntsc.* (the TV filter, not used here), and retro_endianness.h and retro_inline.h of libretro-common,
-of commit 2a49032a98094a6ad783faa70f17e27d9b13493d, 2026-12-26, of https://github.com/libretro/QuickNES_Core
-The repository's licence is in LICENSE (GPL-2.0). Most files say LGPL-2.1 or later; emu2413 and the two headers have terms of their own at their top.
-Only apps/nes uses it. It must not get into a program with Slint (GPL-3.0) or into apps/slint-showcase/host (MIT).

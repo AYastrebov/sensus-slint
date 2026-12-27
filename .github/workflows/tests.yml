@@ -1,4 +1,4 @@
-# Builds the apps and runs their tests in the simulator, and does what the README says to a newcomer. It needs no secrets and publishes nothing.
+# Builds the showcase and runs its tests in the simulator, and does what the README says to a newcomer. It needs no secrets and publishes nothing.
 # A pass says nothing about a car.
 name: Tests
 on:
@@ -21,12 +21,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
       - run: make -C OpenIHU/sdk libs
       - run: make -C apps/slint-showcase
-      - run: xvfb-run -a -s '-screen 0 1024x1200x24' make -C apps/stopwatch-tile test
-      - run: xvfb-run -a -s '-screen 0 1024x1200x24' make -C apps/files test
       - run: python3 tools/test.py
       - name: The programs
         run: |
@@ -44,7 +42,7 @@ jobs:
       matrix: { part: [1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: showcase, path: apps/slint-showcase/build/pkg }
@@ -55,22 +53,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "failed-${{ matrix.part }}", path: apps/slint-showcase/build/test, retention-days: 7 }
 
-  nes:
-    runs-on: ubuntu-latest
-    container: registry.fedoraproject.org/fedora:45
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: ./.github/actions/setup
-        with: { rust: "false" }
-      - run: make -C OpenIHU/sdk libs
-      - run: xvfb-run -a -s '-screen 0 1024x1200x24' make -C apps/nes test
-      - run: sha256sum apps/nes/build/pkg/*.exe | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: failed-nes, path: apps/nes/build/test, retention-days: 7 }
-
   # real sites: Open-Meteo does not always answer, so a failure here is shown but blocks nothing
   online:
     needs: build
@@ -80,7 +62,7 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
         with: { rust: "false" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -97,7 +79,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, submodules: true }
       - uses: ./.github/actions/setup
       - run: make -C OpenIHU/sdk libs
       - run: skills/sensus-slint/scripts/new-app.py "Fuel Log" --id 0xB7 --author "Your name"
