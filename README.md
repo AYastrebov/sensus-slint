@@ -25,7 +25,7 @@ On an IHU 3.0, one owner reports that a newer version works; **never install 1.1
 
 1. Install Homebrew on the unit, as [its README](https://github.com/aaayd/SPAppstore#install) says. Read its warnings first.
 2. In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**.
-3. **Apps**, choose **Slint Showcase** or **Stopwatch**, **Install**. **Files** and **NES Player** are on the repository's `beta` branch only: the **Branch** button under it.
+3. **Apps**, choose **Slint Showcase**, **Stopwatch**, **Files** or **NES Player**, **Install**. Newer versions that are still being tried are on the repository's `beta` branch: the **Branch** button under it.
 
 What has been tried in a car, and what to do if a unit keeps restarting, is in the [README of sensus-apps](https://github.com/AYastrebov/sensus-apps#readme).
 
