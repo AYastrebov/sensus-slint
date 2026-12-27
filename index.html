@@ -88,7 +88,7 @@
   <div class="start">
     <div>
       <div class="code"><button type="button" id="copy">Copy</button>
-<pre id="cmds" tabindex="0" aria-label="Commands"><code>git clone https://github.com/AYastrebov/sensus-slint
+<pre id="cmds" tabindex="0" aria-label="Commands"><code>git clone --recursive https://github.com/AYastrebov/sensus-slint
 cd sensus-slint
 make -C OpenIHU/sdk libs
 skills/sensus-slint/scripts/new-app.py "Fuel Log" \
@@ -96,6 +96,7 @@ skills/sensus-slint/scripts/new-app.py "Fuel Log" \
 make -C apps/fuel-log test</code></pre></div>
       <p>You need Linux with clang, lld, llvm, make, rustup, uv and ImageMagick. The tests use Python 3.13: run <code>uv python install 3.13</code> if your uv does not load it by itself, as on Fedora. The simulator needs OpenGL ES 2 and a display; without a display, put <code>xvfb-run -a -s "-screen 0 1024x1200x24"</code> before the last command. Pick an ID from <code>0x50</code> to <code>0xFF</code> that no other app in the store has.</p>
       <p>To let an agent build it, have it read <a href="https://github.com/AYastrebov/sensus-slint/blob/main/skills/sensus-slint/SKILL.md">the skill</a>, then say what the app should do.</p>
+      <p><b>Rather plain QML, without Rust and the GPL?</b> <a href="https://github.com/AYastrebov/sensus-kit#a-new-app">sensus-kit</a> starts such an app in a repository of its own, with the same simulator and tests. Stopwatch, Files and NES Player are made that way.</p>
     </div>
     <div class="got">
       <h3>Your new app already has</h3>
@@ -113,7 +114,7 @@ make -C apps/fuel-log test</code></pre></div>
 
 <section class="kit" aria-labelledby="kit-h">
   <div class="wrap"><h2 id="kit-h">The parts your screens are made of</h2>
-  <p>These are pages of the Slint Showcase, the demo app that comes with the kit. <a href="https://github.com/AYastrebov/sensus-slint/blob/main/skills/sensus-slint/KIT.md">Every component with an example</a></p></div>
+  <p>These are pages of the Slint Showcase, the demo app that comes with the kit, and after them three apps in plain QML. <a href="https://github.com/AYastrebov/sensus-slint/blob/main/skills/sensus-slint/KIT.md">Every component with an example</a></p></div>
   <div class="strip" tabindex="0" role="region" aria-label="Screens of the showcase, scroll sideways">
     <figure><img loading="lazy" src="img/showcase-gauges.webp" width="748" height="856" alt="A dial at 62 beside five bars"><figcaption>Dials and bars</figcaption></figure>
     <figure><img loading="lazy" src="img/showcase-keyboard.webp" width="748" height="856" alt="A note field with the on-screen keyboard open"><figcaption>Keyboard with accented letters</figcaption></figure>
@@ -122,6 +123,8 @@ make -C apps/fuel-log test</code></pre></div>
     <figure><img loading="lazy" src="img/showcase-theme-night.webp" width="748" height="856" alt="The Theme page in the black night look with blue"><figcaption>Night look, in blue</figcaption></figure>
     <figure><img loading="lazy" src="img/showcase-motion.webp" width="748" height="856" alt="The Motion page with easing curves"><figcaption>Motion</figcaption></figure>
     <figure><img loading="lazy" src="img/stopwatch-full.webp" width="748" height="856" alt="The Stopwatch with its laps in full screen"><figcaption>Stopwatch, in plain QML</figcaption></figure>
+    <figure><img loading="lazy" src="img/files-chosen.webp" width="748" height="856" alt="Files with two rows of a USB stick chosen, and buttons to copy, move and delete"><figcaption>Files, a file manager</figcaption></figure>
+    <figure><img loading="lazy" src="img/nes-game.webp" width="748" height="856" alt="NES Player with a game above a pad to touch"><figcaption>NES Player, with the homebrew game Thwaite by Damian Yerrick</figcaption></figure>
   </div>
 </section>
 
@@ -132,8 +135,9 @@ make -C apps/fuel-log test</code></pre></div>
       <thead><tr><td></td><th scope="col">IHU 3.2</th><th scope="col">IHU 3.0 and 3.1</th></tr></thead>
       <tbody>
         <tr><th scope="row">Slint Showcase</th><td>0.1.0 worked in one car</td><td>No report yet</td></tr>
-        <tr><th scope="row">Stopwatch</th><td>No report yet</td><td>No report yet</td></tr>
-        <tr><th scope="row"><a href="https://github.com/AYastrebov/sensus-slint/tree/main/apps/dim-test#readme">DIM Test</a></th><td>No report yet</td><td>No report yet</td></tr>
+        <tr><th scope="row"><a href="https://github.com/AYastrebov/sensus-stopwatch#readme">Stopwatch</a></th><td>No report yet</td><td>No report yet</td></tr>
+        <tr><th scope="row"><a href="https://github.com/AYastrebov/sensus-files#readme">Files</a></th><td>No report yet</td><td>No report yet</td></tr>
+        <tr><th scope="row"><a href="https://github.com/AYastrebov/sensus-nes#readme">NES Player</a></th><td>No report yet</td><td>No report yet</td></tr>
       </tbody>
     </table></div>
     <div>
@@ -150,7 +154,7 @@ make -C apps/fuel-log test</code></pre></div>
     <ol>
       <li>Install <a href="https://github.com/aaayd/SPAppstore#install">Homebrew</a>, aaayd’s app installer for the head unit. Read its warnings first.</li>
       <li>In Homebrew, open <b>Repositories</b>, choose <b>Add repository</b> and type <code>AYastrebov/sensus-apps</code>.</li>
-      <li>Open <b>Apps</b> and install <b>Slint Showcase</b> or <b>Stopwatch</b>. <b>DIM Test</b>, a test for the 12.3-inch driver display that no car has run yet, is only on the <b>beta</b> branch of the repository.</li>
+      <li>Open <b>Apps</b> and install <b>Slint Showcase</b>, <b>Stopwatch</b>, <b>Files</b> or <b>NES Player</b>. NES Player has no games in it: it plays <code>.nes</code> files from your USB stick. Newer versions that are still being tried are on the <b>beta</b> branch of the repository.</li>
     </ol>
     <p>The packages, their source and what to do if a unit keeps restarting are in <a href="https://github.com/AYastrebov/sensus-apps#readme">sensus-apps</a>.</p>
   </div>
@@ -158,8 +162,8 @@ make -C apps/fuel-log test</code></pre></div>
 
 <footer>
   <div class="wrap">
-    <p>Apps made with the kit are under the GPL 3.0, because they use Slint under it. The host program, the Stopwatch and DIM Test are MIT.</p>
-    <p>Built on <a href="https://github.com/x119/OpenIHU">OpenIHU</a> by x119. Thanks to aaayd for Homebrew and sls13n for sensus-sdk. Not affiliated with Volvo or SixtyFPS.</p>
+    <p>Apps made with the kit are under the GPL 3.0, because they use Slint under it. The host program, <a href="https://github.com/AYastrebov/sensus-kit">sensus-kit</a>’s parts that go into apps, the Stopwatch and Files are MIT. NES Player is under the GPL 2.0, because of its emulator, QuickNES.</p>
+    <p>Built on <a href="https://github.com/x119/OpenIHU">OpenIHU</a> by x119. Thanks to aaayd for Homebrew and sls13n for sensus-sdk. Not affiliated with Volvo, SixtyFPS or Nintendo.</p>
   </div>
 </footer>
 <script src="page.js"></script>
