@@ -2,7 +2,7 @@
 """Makes apps/<folder>, a small Rust + Slint tile app that builds and passes its tests.
 
   new-app.py "Fuel Log" --id 0xB7 --author NAME [--folder fuel-log] [--summary "What it does"]
-  new-app.py --update fuel-log      brings the shared files of an app there up to date: ui/kit, shell.rs, unit.rs, host, Makefile, build files
+  new-app.py --update fuel-log      brings the shared files of an app there up to date: ui/kit, shell.rs, host, Makefile, build files
   new-app.py --update fuel-log --add net     the internet and the position as well: host/net, src/net.rs, src/http.rs; `car`: host/car, src/car.rs
 
 The host, build files and fonts are copied from apps/slint-showcase, the app itself comes from ../assets."""
@@ -70,11 +70,20 @@ def put(src, to):
 
 
 OWN = ('Cargo.toml', 'Cargo.lock', 'licences.py', 'LICENSE', '.gitignore')          # an app may have changed these
-for f in ('Makefile', 'build.rs', 'armv7-ihu-ce7.json', 'rust-toolchain.toml', 'rustflags.py', '.cargo/config.toml', 'app/qml/main.qml', 'src/unit.rs', 'src/shell.rs', *(() if o.update else OWN)):
+for f in ('Makefile', 'build.rs', 'armv7-ihu-ce7.json', 'rust-toolchain.toml', '.cargo/config.toml', 'app/qml/main.qml', 'src/shell.rs', *(() if o.update else OWN)):
     if f == 'LICENSE': shutil.copy(FROM / f, app / f)
     else: put(FROM / f, app / f)
 for f in (f for f in (FROM / 'host').iterdir() if f.is_file()): put(f, app / 'host' / f.name)
+if not (app / 'sensus').is_symlink(): (app / 'sensus').symlink_to('../../kit/rust')
+if o.update and not (app / 'ui/fonts/none.conf').exists(): put(FROM / 'ui/fonts/none.conf', app / 'ui/fonts/none.conf')
 own = []
+if o.update and (app / 'src/unit.rs').exists():              # made before the crate `sensus`, which has these two now
+    for f in ('src/unit.rs', 'rustflags.py'): (app / f).unlink(missing_ok=True)
+    for f, old, new in (('src/lib.rs', r'(?m)^(#\[allow\(dead_code\)\] )?mod unit;', 'use sensus::unit;'), ('Cargo.toml', r'(?m)^\[dependencies\]\n(?!sensus)', '[dependencies]\nsensus = { path = "sensus" }\n'),
+                        ('licences.py', r"if ln and '([\w-]+)' not in ln}", r"if ln and not re.match('\1 |sensus ', ln)}")):
+        s, n = re.subn(old, new, (app / f).read_text(encoding='utf-8'))
+        (app / f).write_text(s, encoding='utf-8')
+        print(f'{f}: ' + ('now with the crate sensus' if n else f'NOT changed: put the crate sensus in as {FROM.name} has it'))
 for part, mine in (('net', ('net.rs', 'http.rs')), ('car', ('car.rs',))):
     if not (app / 'host' / part).exists() and part not in o.add: continue
     for f in (FROM / 'host' / part).rglob('*'):

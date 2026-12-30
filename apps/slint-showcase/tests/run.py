@@ -147,10 +147,10 @@ USE = {
     'unit: does not tell': (['full', 'tap Car', *DOWN, 'tap Read', 'expect This unit does not tell', 'expect-not Number', 'look'], {}, ('--without', 'appsettinglib.dll', '--without', 'qtvictoriaif.dll')),
 }
 # what the simulator must have heard
-HEARD = {'driving: ends when the app is hidden': ['nobody listens for driving'], 'night: a full disk': ['not written: error 112'], 'driving: locks the other pages': ['nobody listens for driving'],
+HEARD = {'driving: ends when the app is hidden': ['nobody listens for driving'], 'night: a full disk': ['not saved: error 112'], 'driving: locks the other pages': ['nobody listens for driving'],
          'gps: shown': ['nobody waits', 'is not wanted'], 'gps: callback refused': ['nobody waits', 'is not wanted'], 'gps: request refused': ['nobody waits', 'is not wanted'],
          'gps: ends with the page': ['nobody waits', 'is not wanted'], 'gps: ends with the full screen': ['nobody waits', 'is not wanted'], 'gps: ends when the app is hidden': ['nobody waits', 'is not wanted'],
-         'note: a full disk': ['not written: error 112'],
+         'note: a full disk': ['not saved: error 112'],
          'tile': ["tile text 'Slint Showcase'"], 'every page on an A15': ['[host] hidden'], 'thread: stop': ['second thread: None']}
 
 

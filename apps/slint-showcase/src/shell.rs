@@ -3,11 +3,13 @@
 //! touches and keys, moves time on, keeps the look, logs the speed, and tells the simulator in words what is on the screen.
 //! The same file in every app: what an app does by itself is in lib.rs. The host calls every function here on its GUI thread.
 use alloc::{boxed::Box, format, rc::Rc, string::String, vec::Vec};
-use core::{alloc::{GlobalAlloc, Layout}, cell::{Cell, RefCell}, sync::atomic::{AtomicBool, Ordering::Relaxed}, time::Duration};
+use core::{cell::{Cell, RefCell}, time::Duration};
 use i_slint_core::{item_tree::{ItemRc, ItemTreeRc}, items, layout::Orientation, lengths::{LogicalPoint, LogicalRect}, window::{PopupWindowLocation, WindowInner}};
 use slint::platform::{software_renderer::{MinimalSoftwareWindow, RepaintBufferType, Rgb565Pixel}, Platform, PointerEventButton, WindowAdapter, WindowEvent};
 use slint::{ComponentHandle, LogicalPosition, Model};
-use crate::{unit, App, Keys, Look, Main};
+use sensus::unit;
+pub use sensus::{log_line as log, now};
+use crate::{App, Keys, Look, Main};
 
 /// What an app may do besides starting. All of it runs on the GUI thread.
 pub trait Hooks {
@@ -31,44 +33,7 @@ pub struct Second { pub frames: u32, pub each: u32, pub worst: u32 }
 
 const SCALE: f32 = 1.75; // as in build.rs
 
-extern "C" {
-    fn ihu_alloc(n: usize) -> *mut u8;
-    fn ihu_free(p: *mut u8);
-    #[link_name = "ihu_x_GetTickCount"] fn GetTickCount() -> u32;
-    fn host_log(utf16: *const u16);
-    fn host_full_screen();
-    fn host_fail() -> !;
-}
-
-struct Heap;
-unsafe impl GlobalAlloc for Heap {
-    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
-        let a = l.align().max(8);
-        let raw = ihu_alloc(l.size() + a);
-        if raw.is_null() { return raw }
-        let p = raw.add(a - raw as usize % a);
-        *(p as *mut usize).sub(1) = raw as usize;
-        p
-    }
-    unsafe fn dealloc(&self, p: *mut u8, _: Layout) { ihu_free(*(p as *mut usize).sub(1) as *mut u8) }
-}
-#[global_allocator] static HEAP: Heap = Heap;
-
-/// A line in the log, which goes to a USB stick. Testers pass their logs on: nothing private in here.
-pub fn log(s: &str) { let w: Vec<u16> = s.encode_utf16().chain([0]).collect(); unsafe { host_log(w.as_ptr()) } }
-static FAILED: AtomicBool = AtomicBool::new(false);
-/// Writing down what happened takes memory. When there is none left, that fails too: then only a text that is there already.
-#[panic_handler] fn panic(i: &core::panic::PanicInfo) -> ! {
-    if FAILED.swap(true, Relaxed) {
-        const TEXT: &[u8] = b"[ui] out of memory, or failed twice\0";
-        const WIDE: [u16; TEXT.len()] = { let (mut w, mut i) = ([0; TEXT.len()], 0); while i < w.len() { w[i] = TEXT[i] as u16; i += 1 } w };
-        unsafe { host_log(WIDE.as_ptr()); host_fail() }
-    }
-    log(&format!("[ui] {i}"));
-    unsafe { host_fail() }
-}
-/// Milliseconds since the unit started; compare with `wrapping_sub`.
-pub fn now() -> u32 { unsafe { GetTickCount() } }
+extern "C" { fn host_full_screen(); }
 
 struct Unit { window: Rc<MinimalSoftwareWindow>, start: u32 }
 impl Platform for Unit {
@@ -108,6 +73,7 @@ fn look(ui: &Main, window: &Rc<MinimalSoftwareWindow>) {
 }
 
 #[no_mangle] pub extern "C" fn app_start() {
+    sensus::set_tag(&"ui");
     let window = MinimalSoftwareWindow::new(RepaintBufferType::ReusedBuffer);
     slint::platform::set_platform(Box::new(Unit { window: window.clone(), start: now() })).unwrap();
     let ui = Main::new().unwrap();

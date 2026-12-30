@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! What the app does. How it gets onto the screen is in shell.rs, files and threads are in unit.rs: neither needs a change.
+//! What the app does. How it gets onto the screen is in shell.rs, files, threads and the date are in the crate `sensus` (kit/rust): neither needs a change.
 #![no_std]
 extern crate alloc;
 use alloc::{format, string::String};
 slint::include_modules!();
+use sensus::unit;
 mod shell;
-#[allow(dead_code)] mod unit;
 
 pub struct AppHooks;
 impl shell::Hooks for AppHooks {

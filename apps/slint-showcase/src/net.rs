@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 //! The internet and the position, tried out. host/net/net.c does the work with the unit; the log says how far each step came.
 //! The position itself is never logged: testers send their logs to others.
-use crate::{http, log, now, unit::{background, News}};
+use crate::{http, log, now};
+use sensus::unit::{background, News};
 use alloc::{ffi::CString, format, rc::Rc, string::{String, ToString}, vec};
 use core::ffi::c_char;
 

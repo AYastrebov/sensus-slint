@@ -253,32 +253,7 @@ extern "C" void host_log(const wchar_t *s) { ihu_log(L"%s", s); }
 extern "C" void host_full_screen(void) { ihu_log(L"[host] asking for full screen"); if (sysui) ivi.full_screen(sysui); }
 extern "C" void host_fail(void) { log_to_sticks(); TerminateProcess((HANDLE)66 /* GetCurrentProcess() on CE */, 3); for (;;) Sleep(1000); }
 
-static HANDLE data_file(const wchar_t *name, DWORD access, DWORD how)
-{
-  wchar_t path[320];
-  wsprintfW(path, L"%sdata\\%s", g_base, name);
-  return CreateFileW(path, access, 0, 0, how, FILE_ATTRIBUTE_NORMAL, 0);
-}
-extern "C" int host_write(const wchar_t *name, const void *bytes, unsigned n)
-{
-  DWORD put = 0;
-  HANDLE f = data_file(name, GENERIC_WRITE, CREATE_ALWAYS);
-  if (f == INVALID_HANDLE_VALUE) { ihu_log(L"[host] %s not written: error %u", name, GetLastError()); return 0; }
-  int ok = WriteFile(f, bytes, n, &put, 0) && put == n;
-  ok = FlushFileBuffers(f) && ok;
-  CloseHandle(f);
-  return ok;
-}
-extern "C" int host_read(const wchar_t *name, void *bytes, unsigned n)
-{
-  DWORD got = 0;
-  HANDLE f = data_file(name, GENERIC_READ, OPEN_EXISTING);
-  if (f == INVALID_HANDLE_VALUE) return -1;
-  int size = (int)GetFileSize(f, 0);
-  if (n && !ReadFile(f, bytes, n, &got, 0)) size = -1;
-  CloseHandle(f);
-  return size;
-}
+extern "C" const wchar_t *tile_base(void) { return g_base; }
 
 /* A thread that gives way to the one that draws. */
 extern "C" int host_thread(DWORD (*work)(void *), void *arg)

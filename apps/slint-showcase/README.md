@@ -39,13 +39,13 @@ There is no file for a USB stick. Read [what to know first](https://github.com/A
 | `ui/`, `src/lib.rs` | the app: its pages, and what is behind them |
 | `ui/kit/` | the components the pages are made of: cards, fields with a keyboard and number pad, dials, lists, tabs, themes. Every app of ours has the same |
 | `src/shell.rs` | between the host and the app: Slint's software renderer drawing into a 16-bit picture, touches, time, and the screen described in words for tests |
-| `src/unit.rs` | second threads (`background`), and files that survive a power cut (`save`, `load`). MIT |
+| `sensus/` | the crate `sensus` of sensus-kit, a link to `kit/rust`, which every Rust app of ours has: second threads (`background`), files that survive a power cut (`save`, `load`), memory, the log. MIT |
 | `src/net.rs`, `src/http.rs`, `host/net/` | HTTPS and the position: asks the unit as aaayd's Homebrew and Weather do, with BearSSL for TLS 1.2. MIT. Not tried in a car. A build without the folder `host/net` leaves BearSSL out |
 | `src/car.rs`, `host/car/` | whether the car drives, the unit's day or night setting and its language. `host/car` is MIT. Our own calls have not run in a car yet |
 | `host/` | the program the unit starts: a see-through window of the unit's own Qt 5.1, the HMI's signals, and the picture as an OpenGL ES 2 texture. MIT; made to be reused with other apps |
 | `app/qml/main.qml` | passes touches on |
 | `app.conf` | name, package ID, versions |
-| `tests/` | `run.py` uses the app in the simulator by the names on its screen; `unit.rs` and `rt64.c` test files, threads and division on the PC; `shots.py` makes the pictures |
+| `tests/` | `run.py` uses the app in the simulator by the names on its screen; `unit.rs` and `rt64.c` test the crate's files, threads and division on the PC; `shots.py` makes the pictures |
 
 ## Building
 

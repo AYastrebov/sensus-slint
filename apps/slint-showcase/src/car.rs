@@ -3,7 +3,8 @@
 //! car", which goes on after a start, and that only once it has worked. The record `asking` is 1 on the disk during every such question: a start that finds it so
 //! turns the switch off. After the first question of a run it is w until that has done no harm for a while, and x if the run before ended in that time too: two in a row
 //! turn the switch off as well, one alone may be the ignition.
-use crate::{shell::{log, now}, unit, Look, Main, State};
+use crate::{shell::{log, now}, Look, Main, State};
+use sensus::unit;
 use alloc::{format, rc::Rc};
 use core::cell::Cell;
 use slint::ComponentHandle;

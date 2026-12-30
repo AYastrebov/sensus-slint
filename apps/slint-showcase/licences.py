@@ -6,7 +6,7 @@ from pathlib import Path
 
 tree = subprocess.run(['cargo', 'tree', '--locked', '-e', 'normal,no-proc-macro', '--prefix', 'none', '-f', '{p}|{l}'],
                       capture_output=True, text=True, check=True).stdout
-crates = sorted({ln.replace(' (*)', '') for ln in tree.splitlines() if ln and 'slint-showcase' not in ln})
+crates = sorted({ln.replace(' (*)', '') for ln in tree.splitlines() if ln and not re.match('slint-showcase |sensus ', ln)})
 src = next(Path.home().glob('.cargo/registry/src/*'))
 out = ['# Slint Showcase: other people\'s work in it', '',
        'The app as a whole is under the GNU GPL 3.0, see LICENSE. It contains:', '',

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//! What the showcase does behind its pages. How it gets onto the screen is in shell.rs, files and threads in unit.rs.
+//! What the showcase does behind its pages. How it gets onto the screen is in shell.rs, files and threads in the crate `sensus` of the kit.
 #![no_std]
 extern crate alloc;
 use alloc::{format, rc::Rc, vec::Vec};
@@ -10,9 +10,8 @@ mod car;
 mod http;
 mod net;
 mod shell;
-mod unit;
 use shell::{log, now};
-use unit::News;
+use sensus::unit::{self, News};
 
 struct Slot(RefCell<Option<Rc<car::Follow>>>);
 unsafe impl Sync for Slot {} // the GUI thread only

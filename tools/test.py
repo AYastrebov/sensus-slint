@@ -130,7 +130,7 @@ def new_app():
         check(f'icons: {f} has its margin', (w, h) == (want[0],) * 2 and max(iw, ih) == want[1], size)
     code, out = make('Fuel Log', '--id', '0xBE', '--author', 'A')
     check('new-app refuses a folder that is there', code and 'exists' in out, out)
-    shared, own = ('src/shell.rs', 'src/unit.rs', 'host/guard.h', 'host/host.cpp', 'ui/kit/kit.slint', 'Makefile', 'app/qml/main.qml'), ('src/lib.rs', 'ui/main.slint', 'app.conf', 'tests/run.py', 'Cargo.toml', 'README.md', 'icons/icon.svg')
+    shared, own = ('src/shell.rs', 'host/guard.h', 'host/host.cpp', 'ui/kit/kit.slint', 'Makefile', 'app/qml/main.qml'), ('src/lib.rs', 'ui/main.slint', 'app.conf', 'tests/run.py', 'Cargo.toml', 'README.md', 'icons/icon.svg')
     before = {f: read(f) for f in shared + own}
     for f in before: (app / f).write_text(before[f] + '\n// changed\n')
     (app / 'ui/kit/old.slint').write_text('// no longer in the kit')
@@ -141,6 +141,15 @@ def new_app():
     lock = re.search(r'name = "fuellog"\nversion = "([^"]+)"|name = "fuel-log"\nversion = "([^"]+)"', before.get('Cargo.lock') or read('Cargo.lock'))
     check('new-app: Cargo.lock has its version', lock and '0.1.0-beta' in lock.groups(), lock)
     check("new-app --update: the app's own files stay", all(read(f) == mine[f] for f in own), [f for f in own if read(f) != mine[f]])
+
+    # an app from before the crate `sensus`
+    now = {f: read(f) for f in ('src/lib.rs', 'Cargo.toml', 'licences.py')}
+    dep = re.search(r'(?m)^sensus = .*\n', now['Cargo.toml'])[0]
+    old = {'src/lib.rs': now['src/lib.rs'].replace('use sensus::unit;', '#[allow(dead_code)] mod unit;'), 'Cargo.toml': now['Cargo.toml'].replace(dep, ''),
+           'licences.py': now['licences.py'].replace("not re.match('fuel-log |sensus ', ln)", "'fuel-log' not in ln"), 'src/unit.rs': '//', 'rustflags.py': '#'}
+    for f, s in old.items(): (app / f).write_text(s, encoding='utf-8')
+    code, out = make('--update', 'fuel-log')
+    check('new-app --update: an older app gets the crate', code == 0 and 'NOT' not in out and all(read(f) == now[f].replace(dep, 'sensus = { path = "sensus" }\n') != old[f] for f in now) and (app / 'sensus').readlink() == Path('../../kit/rust') and not any((app / f).exists() for f in ('src/unit.rs', 'rustflags.py')), out)
 
     code, out = make('--update', 'fuel-log', '--add', 'net')
     net = 'host/net/net.c'

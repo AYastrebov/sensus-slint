@@ -96,5 +96,5 @@ People install apps with [Homebrew](https://github.com/aaayd/SPAppstore), from a
 
 ## Licences
 
-The showcase, its component kit and apps made from them are under the [GPL 3.0](LICENSE), because they use Slint under it. The host and `src/unit.rs` are MIT: files say so with
+The showcase, its component kit and apps made from them are under the [GPL 3.0](LICENSE), because they use Slint under it. The host and the crate `sensus` in `kit/rust` are MIT: files say so with
 `SPDX-License-Identifier: MIT`. Everything of ours here without such a mark is under the GPL. For an app without the GPL, start from [sensus-kit](https://github.com/AYastrebov/sensus-kit), which has its own licences. Other people's parts: [showcase](apps/slint-showcase/THIRD-PARTY.md).

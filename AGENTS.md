@@ -7,8 +7,9 @@ Apps in Rust + Slint for Volvo Sensus head units (IHU): Windows CE 7 on ARM, Qt 
 
 - `apps/slint-showcase`: the showcase, and the home of what all Rust apps share. `src/` and `ui/` are Rust and Slint, `host/` is the C++ Qt host, `app.conf` feeds the manifest.
 - `kit/`: [`sensus-kit`](https://github.com/AYastrebov/sensus-kit), a pinned submodule: the simulators, the tools, the SDK and the host files that every app shares. **`OpenIHU`, most of `sim/`, `tools/ihu-manifest.py`,
-  `tools/ihu-a9-check.py`, `tools/ihu-cc.py`, and in the showcase `src/unit.rs` and `host/{log.c,log.h,crash.c,guard.h,start.c,rt64.c,qt51.h,qt.imports}` are links into it.** Never edit through a link: change the kit in its own repository
+  `tools/ihu-a9-check.py`, `tools/ihu-cc.py`, and in the showcase `sensus` and `host/{log.c,log.h,crash.c,guard.h,start.c,rt64.c,qt51.h,qt.imports}` are links into it.** Never edit through a link: change the kit in its own repository
   (its `AGENTS.md` has its tests), then move the pin here (`git -C kit fetch && git -C kit checkout <commit> && git add kit`) and run the showcase's tests. `git clone --recursive`, or `git submodule update --init`.
+- The crate `sensus` (`kit/rust`) is under every app here: memory, panic, log, clock, threads, records, files. `src/shell.rs` and `host/host.cpp` add only what is Slint's; `host.cpp` gives the crate `host_log`, `host_fail`, `host_thread` and `tile_base`. An app has it as the link `sensus`, inside its own folder: Cargo writes the whole path of a crate outside it into the program, which would then differ from computer to computer. An app elsewhere, such as in `lab/apps`, needs `kit` two folders above it.
 - Stopwatch, Files and NES Player have repositories of their own since 2026-12-27 (`sensus-stopwatch`, `sensus-files`, `sensus-nes`), on the kit's one view program. Their versions up to then are at the tags here.
 - `apps/slint-showcase/ui/kit` and `src/shell.rs`: the components and the Slint side that every Rust app here shares. After a change there, or to `KIT.md` or
   `sim/ihu_look.py`, run `skills/sensus-slint/scripts/kit-check.py`: every line must say PASS.
@@ -53,7 +54,7 @@ A test must not depend on how fast the computer is: wait for what is on the scre
 
 - Build for the Cortex-A9 of the IHU 3.0: it has no `sdiv`, `udiv` or `vfma`, and a program that uses them crashes there. The Makefile
   sets the flags, `tools/ihu-a9-check.py` looks through the finished program; the tests run on both an A9 and an A15.
-- Everything is compiled through `tools/ihu-cc.py` (`CC`, `CXX`, `SAFE` in the Makefile; `rustflags.py` asks Rust for its assembly): four `nop`s after each call and at each function's start, because the
+- Everything is compiled through `tools/ihu-cc.py` (`CC`, `CXX`, `SAFE` in the Makefile; `kit/rust/rustflags.py` asks Rust for its assembly): four `nop`s after each call and at each function's start, because the
   unit's kernel may make Thumb code skip that many. The kit's `AGENTS.md` has the reason. The tests run with `--leftover`, where a program compiled without it shows nothing.
 - No background service (`ServiceProcessName`): the unit starts it at every boot, so a crash in it can restart the unit endlessly, as reported of Homebrew up to 1.1.3 on the IHU 3.0
   and 3.1. `ihu-manifest.py` refuses one, and a second program in a package. Keep both checks.

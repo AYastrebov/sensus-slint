@@ -8,6 +8,7 @@ publish = false
 name = "showcase"
 crate-type = ["staticlib"]
 [dependencies]
+sensus = { path = "sensus" } # a link to kit/rust: Cargo writes the whole path of a crate outside this folder into the names, and each computer would build another program
 slint = { version = "=1.19.1", default-features = false, features = ["compat-1-2", "unsafe-single-threaded", "libm", "renderer-software", "software-renderer-path"] }
 i-slint-core = { version = "=1.19.1", default-features = false } # only for the accent colour, see src/lib.rs
 [build-dependencies]

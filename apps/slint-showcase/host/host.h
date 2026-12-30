@@ -11,9 +11,10 @@ int screen_load(void);
 void screen_place(int x, int y, int w, int h);
 int screen_refresh(void);
 void screen_draw(void);
-/* host.cpp, for src/unit.rs; from any thread. Files are in the app's data folder, which updates keep. */
-int host_write(const wchar_t *name, const void *bytes, unsigned n);  /* 1 if all of it is written */
-int host_read(const wchar_t *name, void *bytes, unsigned n);         /* the file's size, or -1; reads n bytes at most */
+/* host.cpp, for the crate `sensus`; from any thread */
+const wchar_t *tile_base(void);              /* "\HDD3\Qt\0x000000B5\": the app's files are in data\ in it, which updates keep */
+void host_log(const wchar_t *line);
+void host_fail(void);                        /* the logs to the sticks, and the end */
 int host_thread(DWORD (*work)(void *), void *arg);
 /* the app, src/lib.rs */
 void app_start(void);

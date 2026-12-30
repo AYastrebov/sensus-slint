@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-//! src/unit.rs on a PC, with stand-ins for the unit. It runs on one thread (`--test-threads=1`): the stand-ins are shared.
+//! unit.rs of the crate `sensus` on a PC, with stand-ins for the unit. It runs on one thread (`--test-threads=1`): the stand-ins are shared.
 extern crate alloc;
-#[path = "../src/unit.rs"] mod unit;
+#[path = "../sensus/unit.rs"] mod unit;
 use std::{collections::HashMap, ffi::c_void, sync::{atomic::{AtomicBool, AtomicU32, Ordering::SeqCst}, Arc, Mutex}, time::Duration};
 use unit::{background, flush, hundredths, later, load, poll, save, today, News};
 

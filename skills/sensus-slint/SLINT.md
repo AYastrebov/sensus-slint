@@ -15,7 +15,7 @@ Found with the PC simulator, unless marked **car**. File names are those of `app
 - Pages under `if` are made anew each time, so keep their state in a global (`State` in `ui/state.slint`).
 - A binding that reads `animation-tick()` redraws all the time, even inside `floor()`: use a `Timer` for slow changes.
 - `for x in model` rebuilds its items when the model is swapped, so nothing animates: repeat over a count and index the model.
-- Let Rust's `memcpy` win over OpenIHU's byte-by-byte one (`host/start.c`). `rustflags.py` keeps local paths out of the exe.
+- Let Rust's `memcpy` win over OpenIHU's byte-by-byte one (`host/start.c`). `kit/rust/rustflags.py` keeps local paths out of the exe.
 - Only characters written somewhere in the `.slint` files (and ASCII) can be drawn. The keys of `ui/kit/keyboard.slint` bring in the accented
   letters; text from a file or the network may hold others. Every letter costs space, in each font size used.
 - Children under `if` do not count for their parent's height: give such a parent a `height` of its own, or it takes half the page.

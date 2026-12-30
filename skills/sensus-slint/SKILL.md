@@ -25,7 +25,7 @@ If `OpenIHU/sdk/lib` is missing, run `make -C OpenIHU/sdk libs` once.
    Read [`SLINT.md`](SLINT.md) before writing a component of your own: this renderer breaks ordinary Slint habits, mostly without an error.
 2. The app is these files: `ui/state.slint` (what it knows), `ui/main.slint` (tile, tabs), one `ui/<page>.slint` for each page, `src/lib.rs`
    (`start` loads what was saved and connects the callbacks; other `.rs` files beside it for logic), `tests/run.py`.
-   `ui/kit/`, `src/shell.rs`, `src/unit.rs` and `host/` are the same in every app: leave them alone, and report what they lack. `scripts/new-app.py --update fuel-log` brings them up to date, and `host/net` and `host/car` if the app has them; it names the files that are the app's own and need a look.
+   `ui/kit/`, `src/shell.rs` and `host/` are the same in every app: leave them alone, and report what they lack. `scripts/new-app.py --update fuel-log` brings them up to date, and `host/net` and `host/car` if the app has them; it names the files that are the app's own and need a look.
 3. **Use it like a person** after each change:
 
    ```sh
@@ -50,7 +50,8 @@ It is made of the same kit. The app is GPL-3.0.
 
 - **Host to app:** `host/` calls `src/shell.rs`, which calls the `Hooks` in `src/lib.rs`: `start`, and if needed `tick`, `hidden`, `short`, `placed`, `speed`. All
   run on one thread, the GUI's: a `start` or callback that takes long freezes the unit's screen.
-- **Files:** `unit::save(name, bytes)` and `unit::load(name)` in `src/unit.rs` survive updates and a power cut. Check what you load: an older
+- **The crate `sensus`** (`kit/rust`, MIT) is what every Rust app of ours stands on: memory, log, panic, `unit`, `disk`, `Lock`; its comments are the reference. Not for a Slint app: `app!`, `page`, `sound`, `ask`, which belong to another host.
+- **Files:** `unit::save(name, bytes)` and `unit::load(name)` survive updates and a power cut. Check what you load: an older
   version of the app may have written it. For what changes with every key or tap use `unit::later`, which writes once, a moment after the last
   change, or when the app leaves the screen or is closed by the unit.
 - **The unit may end the app at any time**, without a word when memory is short. Keep nothing only in memory that the user would miss. `hidden` also runs when the unit closes a visible app: stop
@@ -65,14 +66,14 @@ It is made of the same kit. The app is GPL-3.0.
 - **Date and numbers:** `unit::today()`; `unit::hundredths("1 234,5")` for what was typed.
 - **Other system calls:** bind `#[link_name = "ihu_x_<name>"]`: the plain name gives an exe that the unit refuses. This works for the names in
   `OpenIHU/sdk/spec/coredll.spec`; look any other up while running, as `unit::today()` does.
-- **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and files come from `unit.rs`.
+- **No `std`:** use `core`, `alloc` and `no_std` crates. Threads and records come from `sensus::unit`, other files and USB sticks from `sensus::disk`; a stick can be slow, so in `background`.
 - **Internet and position:** not in a new app, because no car has run our code for it yet (Weather, which asks the same way, works in one). The showcase tries both on its Car page. To use
   it, run `scripts/new-app.py --update FOLDER --add net`: it copies `host/net/`, `src/net.rs` and `src/http.rs` with the app's names (the Makefile then builds BearSSL in). Add
   `mod http;` and `mod net;` to `src/lib.rs`, and see `car()` in the showcase's `src/lib.rs`; `net.rs` takes `log` and `now` from the root of the crate: `use shell::{log, now};`. Go online only when the user asks for it, and never log a position. The simulator plays the unit's firewall: `--net`, `--gps`.
 - **Whether the car drives, the unit's day or night setting, its language:** `--add car` copies `host/car/` and `src/car.rs`; add `mod car;`; in the simulator `--car drives`, `--car night`. A call that the app makes by itself after a start needs the mark that `car.rs` keeps on the disk during every such call (`asking`), or a crash in it would come at every start. Other car data (car signals): not until a car has shown that the call works.
 - **The open tile** is 748x576 at 8,320. Its top 179 pixels, `banner`, get no touches: `AppWindow` draws the logo and title there. Full screen is 748x856 at 10,56. One Slint `px` is 1.75 pixels.
 - **Drawing** is on the CPU. Nothing should move while nothing changes: the `idle` test holds the tile to that.
-- A panic is logged and ends the app. The log is `\HDD3\homebrew\logs\NAME\view.log`, with the nine runs before it as `view.1.log` and so on; Homebrew's RemoteLogger can send that folder. A USB stick gets the last two as `NAME.log` and
+- A panic ends the app, and the log says where it was, not its message, which may hold something of the user's. The log is `\HDD3\homebrew\logs\NAME\view.log`, with the nine runs before it as `view.1.log` and so on; Homebrew's RemoteLogger can send that folder. A USB stick gets the last two as `NAME.log` and
   `NAME-before.log`. Log nothing private. A `[crash]` line says where the program failed; `build/NAME.map` tells the function.
 
 ## When it breaks
@@ -82,7 +83,7 @@ It is made of the same kit. The app is GPL-3.0.
 | `ihu_look.py` finds nothing of a name | it prints the names that are there; a name of two things needs `#1` |
 | No text view, "does not tell what is on the screen" | the app has an old `src/shell.rs`: `scripts/new-app.py --update FOLDER` |
 | A Slint property from the docs is unknown | the docs are newer than the pinned 1.19.1; look in `~/.cargo/registry/src/*/i-slint-compiler-1.19.1/widgets/material` |
-| `ihu-a9-check` fails | a crate, C file or flag is for a newer processor than the IHU 3.0's: build that part for the Cortex-A9, as `rustflags.py` and the Makefile do |
+| `ihu-a9-check` fails | a crate, C file or flag is for a newer processor than the IHU 3.0's: build that part for the Cortex-A9, as `.cargo/config.toml` and the Makefile do |
 | `ihu-check` fails | an import or relocation the unit lacks: change the code, keep the check |
 | Makefile reports `sdiv`, `udiv` or `vfma` | code built for a newer processor; an IHU 3.0 crashes on it |
 | rustc rejects the target's flags | another nightly than the one in `rust-toolchain.toml` |

@@ -11,6 +11,8 @@ APP     := build/unused
 EXE     := build/showcase.exe
 RUST_LIB := target/armv7-ihu-ce7/release/showcase.lib
 RUST    := build/showcase-rust.lib
+# threads, files, memory, the log: the crate `sensus`
+CRATE   := sensus
 QT      := build/lib
 PKG     := build/pkg
 VERSION := $(shell sed -n 's/^VersionName *= *\([^ ;]*\).*/\1/p' app.conf)
@@ -62,8 +64,8 @@ $(QT)/libihu_qt.a: host/qt.imports $(IHU_SDK)/tools/ihu-cxximports.py | build
 	python3 $(IHU_SDK)/tools/ihu-cxximports.py $< --lib $(QT) --tmp build/imports
 $(RUST): $(RUST_LIB) $(ROOT)/tools/ihu-cc.py | build
 	$(SAFE) --rust $< $@
-$(RUST_LIB): rustflags.py ui/fonts/none.conf $(wildcard src/*.rs icons/icon.svg) $(wildcard ui/*.slint ui/icons/*.svg ui/kit/*.slint ui/kit/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
-	FONTCONFIG_FILE="$(CURDIR)/ui/fonts/none.conf" CARGO_ENCODED_RUSTFLAGS="$$(python3 rustflags.py)" cargo build --release
+$(RUST_LIB): ui/fonts/none.conf $(wildcard src/*.rs $(CRATE)/* icons/icon.svg) $(wildcard ui/*.slint ui/icons/*.svg ui/kit/*.slint ui/kit/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
+	FONTCONFIG_FILE="$(CURDIR)/ui/fonts/none.conf" CARGO_ENCODED_RUSTFLAGS="$$(python3 $(CRATE)/rustflags.py)" cargo build --release
 $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	$(LD) /machine:arm /filealign:0x1000 /subsystem:windows /entry:ihu_arm_entry /nodefaultlib /base:0x10000 /Brepro /map:build/showcase.map \
 	  /merge:.rdata=.data /out:$@ $(OBJ) $(RUST) $(TLS) $(QT)/libihu_qt.a $(QT)/Qt5Core.lib $(QT)/Qt5Gui.lib $(QT)/Qt5Quick.lib \
