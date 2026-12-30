@@ -9,12 +9,17 @@ ROOT    := ../..
 IHU_SDK := $(ROOT)/OpenIHU/sdk
 APP     := build/unused
 EXE     := build/showcase.exe
-RUST    := target/armv7-ihu-ce7/release/showcase.lib
+RUST_LIB := target/armv7-ihu-ce7/release/showcase.lib
+RUST    := build/showcase-rust.lib
 QT      := build/lib
 PKG     := build/pkg
 VERSION := $(shell sed -n 's/^VersionName *= *\([^ ;]*\).*/\1/p' app.conf)
 include $(IHU_SDK)/sdk.mk
 .DEFAULT_GOAL := pkg
+# our code with four nops wherever the unit's system can hand over to it: a fault in its kernel (ihu-cc.py)
+SAFE    := python3 $(ROOT)/tools/ihu-cc.py
+CC      := $(SAFE) clang
+CXX     := $(SAFE) clang++
 # a program that fails a check must not lie there as if it were good
 .DELETE_ON_ERROR:
 # The IHU 3.0 has a Cortex-A9: no divide instruction, no fused multiply-add. A program for the 3.2's A15 crashes there.
@@ -47,15 +52,17 @@ build/%.o: host/%.c host/host.h host/log.h Makefile | build
 build/%.o: host/car/%.c host/car/car.h host/host.h host/log.h Makefile | build
 	$(CC) $(IHU_CFLAGS) -c $< -o $@
 build/%.o: host/%.cpp host/host.h host/log.h host/qt51.h host/guard.h app.conf Makefile | build
-	clang++ $(IHU_CFLAGS) -DVERSION='L"$(VERSION)"' -std=c++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics -c $< -o $@
+	$(CXX) $(IHU_CFLAGS) -DVERSION='L"$(VERSION)"' -std=c++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics -c $< -o $@
 build/%.o: $(IHU_SDK)/crt/%.c Makefile | build
 	$(CC) $(IHU_CFLAGS) -c $< -o $@
 build/entry.o: $(IHU_SDK)/crt/entry.s | build
 	$(CC) --target=thumbv7-pc-windows-msvc -c $< -o $@
 build: ; mkdir -p build
-$(QT)/libihu_qt.a: host/qt.imports | build
+$(QT)/libihu_qt.a: host/qt.imports $(IHU_SDK)/tools/ihu-cxximports.py | build
 	python3 $(IHU_SDK)/tools/ihu-cxximports.py $< --lib $(QT) --tmp build/imports
-$(RUST): rustflags.py ui/fonts/none.conf $(wildcard src/*.rs icons/icon.svg) $(wildcard ui/*.slint ui/icons/*.svg ui/kit/*.slint ui/kit/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
+$(RUST): $(RUST_LIB) $(ROOT)/tools/ihu-cc.py | build
+	$(SAFE) --rust $< $@
+$(RUST_LIB): rustflags.py ui/fonts/none.conf $(wildcard src/*.rs icons/icon.svg) $(wildcard ui/*.slint ui/icons/*.svg ui/kit/*.slint ui/kit/icons/*.svg) Cargo.toml Cargo.lock build.rs armv7-ihu-ce7.json .cargo/config.toml
 	FONTCONFIG_FILE="$(CURDIR)/ui/fonts/none.conf" CARGO_ENCODED_RUSTFLAGS="$$(python3 rustflags.py)" cargo build --release
 $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	$(LD) /machine:arm /filealign:0x1000 /subsystem:windows /entry:ihu_arm_entry /nodefaultlib /base:0x10000 /Brepro /map:build/showcase.map \
@@ -64,6 +71,7 @@ $(EXE): $(OBJ) $(RUST) $(QT)/libihu_qt.a $(TLS)
 	python3 $(IHU_SDK)/tools/ihu-cefix.py $@
 	python3 $(IHU_SDK)/tools/ihu-check.py $@
 	python3 $(ROOT)/tools/ihu-a9-check.py $@
+	$(SAFE) --check $@
 run: pkg
 	$(ROOT)/sim/ihu-tile-sim.py $(PKG)/showcase.exe
 # the app as text, with the mistakes in its screens: make look STEPS="full 'tap Add' look"
@@ -77,7 +85,7 @@ shots: pkg
 THIRD-PARTY.md: Cargo.lock licences.py $(wildcard host/net) $(if $(BEARSSL),$(BEARSSL)/LICENSE.txt) ui/fonts/LICENSE.txt ; python3 licences.py
 # the source zip holds all that a build needs besides the Rust crates, which Cargo.lock names
 SRC := slint-showcase-$(VERSION)-source
-FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py tools/ihu-a9-check.py tools/test.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py sim/ihu_loop.py sim/ihu_logs.py sim/ihu_trouble.py sim/ihu_cover.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
+FILES := apps/slint-showcase $(if $(BEARSSL),third_party/bearssl) tools/ihu-manifest.py tools/ihu-a9-check.py tools/ihu-cc.py tools/test.py sim/ihu-sim.py sim/ihu-tile-sim.py sim/ihu_look.py sim/ihu_loop.py sim/ihu_logs.py sim/ihu_trouble.py sim/ihu_cover.py $(addprefix OpenIHU/sdk/,crt include spec tools runtime Makefile sdk.mk LICENSE)
 dist: pkg
 	mkdir -p dist && rm -rf dist/$(SRC)* dist/slint-showcase-$(VERSION).zip
 	cd $(PKG) && zip -qrX $(CURDIR)/dist/slint-showcase-$(VERSION).zip .

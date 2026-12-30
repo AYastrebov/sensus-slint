@@ -239,7 +239,7 @@ DRAWN = {
 
 def simulate(d, args):
     args = re.sub(r'(?<=,)(\w+\.png)', lambda m: str(d / m[1]), args)
-    p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), *args.split()], capture_output=True, text=True, timeout=90)
+    p = subprocess.run([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), '--leftover', *args.split()], capture_output=True, text=True, timeout=90)
     log = p.stdout + p.stderr
     (d / 'log.txt').write_text(log)
     return log, [ln for ln in log.splitlines() if WRONG.search(ln)] + [f'exit code {p.returncode}'] * bool(p.returncode)
@@ -356,7 +356,7 @@ def late_stick():
     """a USB stick that comes while the app runs gets the log, and gets it again only when there is more in it"""
     d = folder('late stick')
     (d / 'root/UH1').rmdir()
-    p = subprocess.Popen([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), '--state', '0.3,3', '--state', '13,2', '--exit-after', '35'], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    p = subprocess.Popen([str(SIM), str(pkg / 'showcase.exe'), '--root', str(d / 'root'), '--leftover', '--state', '0.3,3', '--state', '13,2', '--exit-after', '35'], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     f, seen, last = d / 'root/UH1/SlintShowcase.log', [], 0
     time.sleep(4); (d / 'root/UH1').mkdir()
     while p.poll() is None:

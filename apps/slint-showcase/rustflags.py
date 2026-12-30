@@ -7,4 +7,5 @@ flags = tomllib.loads(Path('.cargo/config.toml').read_text())['build']['rustflag
 root = subprocess.run(['rustc', '--print', 'sysroot'], capture_output=True, text=True, check=True).stdout.strip()
 for folder, name in ((Path.home() / '.cargo/registry/src', 'crates'), (root, 'rust'), (Path.cwd(), 'app')):
     flags.append(f'--remap-path-prefix={folder}={name}')
+flags.append('--emit=asm,link')               # ihu-cc.py makes the library again from the assembly
 print('\x1f'.join(flags), end='')
