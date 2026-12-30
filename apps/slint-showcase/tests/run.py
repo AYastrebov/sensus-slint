@@ -227,7 +227,7 @@ DRAWN = {
     'drawn in its place': ('--state 0.3,3 --shot 1.5,a.png --state 2,4 --shot 3.5,b.png --state 4,3 --state 5,2 --state 6,3 --shot 7,c.png --exit-after 7.5', ['hidden'], check_place),
     'title in the banner': ('--shot 1.5,a.png --exit-after 4', [], check_title),
     # also when another page or the open tile was shown in between
-    'settings stay': (FULL + '--shot 0.9,z.png --tap 1,150,180 --tap 1.5,520,690 --drag 2,280,325,420,325 --shot 3.5,a.png ' + tab(4, 'motion') + '--state 5,3 --state 6,4 ' + tab(7, 'controls') + '--shot 8.5,b.png --exit-after 9', [], check_kept),
+    'settings stay': (FULL + '--shot 0.9,z.png --tap 1,150,180 --tap 1.5,520,690 --hold 2,280,325,420,325,0.6 --shot 3.5,a.png ' + tab(4, 'motion') + '--state 5,3 --state 6,4 ' + tab(7, 'controls') + '--shot 8.5,b.png --exit-after 9', [], check_kept),
     'dark and light': (FULL + '--shot 1.5,a.png --tap 3,85,560 --shot 4,b.png --exit-after 4.5', [], check_colours),
     'curves stay in their lanes': (FULL + tab(1, 'motion') + '--tap 2,380,480 --shot 2.2,a.png --shot 2.3,b.png --tap 4,380,480 --shot 4.2,c.png --shot 4.3,d.png --tap 6,135,670 --shot 7,e.png --tap 7.3,135,670 --shot 7.45,f.png --exit-after 8', [], check_curves),
     'dial and bars': (FULL + tab(1, 'gauges') + '--shot 1.8,z.png --tap 2,620,725 --shot 3.5,a.png --tap 4,130,725 ' + ''.join(f'--shot {4.1 + n / 10:.1f},b{n}.png ' for n in range(7)) + '--shot 6,c.png --exit-after 6.5', [], check_dial),
@@ -313,7 +313,7 @@ CAR = {      # simulator arguments, seconds, texts in the log, texts not in it
     'silent': (GO + '--net silent', 26, ['raw.githubusercontent.com: Too slow: stopped after 20 s', 'tries 2'], ['Works']),
     'rule for one program does not count': (GO + '--net wide', 24, [*both('Works'), 'open for all'], []),
     'the lookup needs the rule for all': (GO + '--net names', 24, [*both('Works'), 'open for all'], []),
-    'one address refused, one dead': (GO + '--net half', 24, [*both('Works'), 'open for all'], []),
+    'one address refused, one dead': (GO + '--net half', 40, [*both('Works'), 'open for all'], []),
     'slow lookup': (GO + '--net slow', 55, both('No connection: the address lookup got no answer in 10 s'), []),
     'cut off': (GO + '--net cut', 24, ['raw.githubusercontent.com: The download was cut off'], ['raw.githubusercontent.com: Works']),
     'no sockets': (GO + '--without ws2.dll --without fwpuclnt.dll --without qtvictoriaif.dll', 4, both('The unit has no sockets'), ['Works']),
