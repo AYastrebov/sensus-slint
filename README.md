@@ -46,7 +46,7 @@ What has been tried in a car, and what to do if a unit keeps restarting, is in t
 
 ## Screenshots
 
-**Slint Showcase**, 0.1.11-beta. Each page is made of the component kit.
+**Slint Showcase**, 0.1.12-beta. Each page is made of the component kit.
 
 | | | |
 |---|---|---|
