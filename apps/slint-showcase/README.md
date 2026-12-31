@@ -14,8 +14,8 @@ a large one for the full screen. The **About** page shows how fast the unit draw
 
 From the PC simulator. [All pictures](https://github.com/AYastrebov/sensus-slint#screenshots)
 
-**Beta.** Version 0.1.0 ran in one car, with an IHU 3.2: it installed, opened, drew its pages and took touches. Later versions have run in a PC
-simulator only. Use it while parked. The app does not change the car's settings. It goes online only when
+**Beta.** Version 0.1.0 ran in one car, with an IHU 3.2: it installed, opened, drew its pages and took touches. No report from a car names a later
+version: those were tried on a PC only. Use it while parked. The app does not change the car's settings. It goes online only when
 **Start** is pressed on the Car page: one download each from raw.githubusercontent.com and api.open-meteo.com (for a fixed place, Berlin), while a
 temporary rule opens the unit's firewall (TCP 443 and UDP 53) for this program or, if the unit does not accept that, for all programs on it. The position is asked for with **Show**, and only shown: not sent, saved or logged.
 **Listen** hears whether the car drives, and locks the other pages meanwhile, until you stop it or close the app.
@@ -29,7 +29,7 @@ would start at every boot. If Homebrew starts it with the car and it fails early
 
 ## Install
 
-With [Homebrew](https://github.com/aaayd/SPAppstore) on the unit: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**. Then **Apps**, **Slint Showcase**, **Install**. It is listed for the IHU 3.2.
+With [Homebrew](https://github.com/aaayd/SPAppstore) on the unit: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**, then the **Branch** button under it and `beta`: the Showcase is only there. Then **Apps**, **Slint Showcase**, **Install**. It is listed for the IHU 3.2.
 There is no file for a USB stick. Read [what to know first](https://github.com/AYastrebov/sensus-apps#readme), above all with an IHU 3.0 or 3.1.
 
 ## How it works

@@ -14,7 +14,7 @@ It is made so that a coding agent can build a good app with it, and works as wel
 
 The Slint Showcase in the PC simulator. [More screenshots](#screenshots)
 
-**State:** beta. Showcase 0.1.0 ran in one car, with an IHU 3.2. Everything later has run in the simulator only, as far as we know.
+**State:** beta. Showcase 0.1.0 ran in one car, with an IHU 3.2. No report from a car names a later version; those were tried on a PC only.
 
 ## Install the apps
 
@@ -25,7 +25,7 @@ On an IHU 3.0, one owner reports that a newer version works; **never install 1.1
 
 1. Install Homebrew on the unit, as [its README](https://github.com/aaayd/SPAppstore#install) says. Read its warnings first.
 2. In Homebrew: **Repositories**, **Add repository**, type `AYastrebov/sensus-apps`, **Add**.
-3. **Apps**, choose **Slint Showcase**, **Stopwatch**, **Files** or **NES Player**, **Install**. Newer versions that are still being tried are on the repository's `beta` branch: the **Branch** button under it.
+3. **Apps**, choose **Files**, **Booboink** (for adults), **NES Player** or **Stopwatch**, **Install**. **Slint Showcase**, Jelly, VolvAmp, Quake II and versions that are still being tried are on the repository's `beta` branch: choose it with the **Branch** button under the repository.
 
 What has been tried in a car, and what to do if a unit keeps restarting, is in the [README of sensus-apps](https://github.com/AYastrebov/sensus-apps#readme).
 
@@ -42,7 +42,7 @@ What has been tried in a car, and what to do if a unit keeps restarting, is in t
 | `third_party/bearssl` | [BearSSL](https://www.bearssl.org), for the showcase's Car page. MIT, unmodified |
 
 **The apps without Slint have repositories of their own** since 2026-12-27, each on the same kit: [Stopwatch](https://github.com/AYastrebov/sensus-stopwatch), [Files](https://github.com/AYastrebov/sensus-files) and
-[NES Player](https://github.com/AYastrebov/sensus-nes). Their versions up to then are here, at the tags `stopwatch-*`, `files-*` and `nes-*`. For a new app in QML without the GPL, start there: `kit/skills/sensus-kit`.
+[NES Player](https://github.com/AYastrebov/sensus-nes). [sensus-kit](https://github.com/AYastrebov/sensus-kit#the-apps-that-use-it) lists the ones made since. The versions of these three up to then are here, at the tags `stopwatch-*`, `files-*` and `nes-*`. For a new app in QML without the GPL, start there: `kit/skills/sensus-kit`.
 
 ## Screenshots
 
